@@ -5,6 +5,7 @@ import { ConfirmHost } from "@/components/ui/confirm";
 import AuthSync from "@/components/AuthSync";
 import PwaRegister from "@/components/PwaRegister";
 import OfflineBar from "@/components/OfflineBar";
+import MovingToAnshiq from "@/components/MovingToAnshiq";
 import { launchScreens } from "@/lib/launch-screens";
 import { headers } from "next/headers";
 import { businessForHost } from "@/lib/business";
@@ -76,7 +77,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const theme = await pageTheme();
   return (
     <html lang="en" className={playfair.variable}>
-      <body className="min-h-full bg-cream text-ink antialiased">{theme && <style dangerouslySetInnerHTML={{ __html: theme }} />}<PwaRegister /><OfflineBar />{children}<ConfirmHost /><AuthSync /></body>
+      <body className="min-h-full bg-cream text-ink antialiased">{theme && <style dangerouslySetInnerHTML={{ __html: theme }} />}<PwaRegister /><OfflineBar />{children}<ConfirmHost /><AuthSync /><MovingToAnshiq /></body>
     </html>
   );
 }
