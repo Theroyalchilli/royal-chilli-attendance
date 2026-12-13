@@ -2,20 +2,41 @@
 
 import { useEffect, useState } from "react";
 
-// "We're moving to AnshiQ" sign for The Royal Chilli's staff (Dec 2026).
-// Shows every time the app is opened on a Royal Chilli address; the ✕ hides
-// it until the app is opened again. Only the staff addresses (staff./pos./
-// attendance.theroyalchilli.com); customers and other businesses never see it.
-const NEW_APP = "https://attendance.anshiq.co.uk/login?code=RC";
+// "We're moving to AnshiQ" hanging sign for The Royal Chilli's staff (Dec 2026).
+// Drops in on two cords, swings, then sways gently over the dimmed app. Shows
+// every time the app is opened on a staff address (staff./pos./attendance.
+// theroyalchilli.com); the ✕ hides it until the app is opened again.
+// Customers and other businesses on this app never see it.
+// The till screens (pos. address, /pos, /print-station, /pin) get the AnshiQ
+// Dine wording; every other staff screen gets the AnshiQ Attendance wording.
+const ATTENDANCE = {
+  app: "AnshiQ Attendance",
+  line: "clock in and out on",
+  href: "https://attendance.anshiq.co.uk/login?code=RC",
+  signIn: "Sign in with the username and password your manager gives you.",
+};
+const TILL = {
+  app: "AnshiQ Dine",
+  line: "take orders and run the till on",
+  href: "https://www.theroyalchilli.com/login",
+  signIn: "Sign in with the AnshiQ Dine login your manager gives you.",
+};
 
-function isRoyalChilli(host: string): boolean {
+function isTill(): boolean {
+  return /^pos\./i.test(window.location.hostname) || /^\/(pos|print-station|pin)(\/|$)/.test(window.location.pathname);
+}
+
+function isRoyalChilliStaff(host: string): boolean {
   return /^(staff|pos|attendance)\.theroyalchilli\.com$/i.test(host) || new URLSearchParams(window.location.search).has("preview-moving");
 }
 
 export default function MovingToAnshiq() {
   const [open, setOpen] = useState(false);
+  const [msg, setMsg] = useState(ATTENDANCE);
   useEffect(() => {
-    if (isRoyalChilli(window.location.hostname)) setOpen(true);
+    if (!isRoyalChilliStaff(window.location.hostname)) return;
+    setMsg(isTill() ? TILL : ATTENDANCE);
+    setOpen(true);
   }, []);
   useEffect(() => {
     if (!open) return;
@@ -27,34 +48,19 @@ export default function MovingToAnshiq() {
   return (
     <div className="mta" role="dialog" aria-modal="true" aria-labelledby="mta-title">
       <style>{CSS}</style>
-      <button type="button" className="mta-x" aria-label="Close" onClick={() => setOpen(false)}>✕</button>
-      <div className="mta-awn" aria-hidden="true"><i /></div>
+      <div className="mta-dim" />
       <div className="mta-hang">
-        <div className="mta-cord" aria-hidden="true" />
+        <div className="mta-cords" aria-hidden="true" />
         <section className="mta-sign">
-          <svg viewBox="0 0 112 112" aria-hidden="true">
-            <circle cx="56" cy="56" r="54" fill="#d4e0f8" />
-            <rect x="40" y="22" width="32" height="62" rx="7" fill="#123b8c" />
-            <rect x="44" y="29" width="24" height="46" rx="3" fill="#fff" />
-            <path d="M48 52l6 6 11-12" fill="none" stroke="#1d5bd8" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="M18 92h22M30 86l10 6-10 6" fill="none" stroke="#1d5bd8" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          <div className="mta-who">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/anshiq-mark.png" alt="" />The Royal Chilli
-          </div>
+          <i className="mta-ring l" aria-hidden="true" /><i className="mta-ring r" aria-hidden="true" />
+          <button type="button" className="mta-x" aria-label="Close" onClick={() => setOpen(false)}>✕</button>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/anshiq-mark.png" alt="AnshiQ" className="mta-logo" />
+          <div className="mta-who">The Royal Chilli</div>
           <h2 id="mta-title">We’re moving to AnshiQ</h2>
-          <p className="mta-t">From <b>Monday 14 December</b>, please clock in and out on <b>AnshiQ Attendance</b>. This old app will stop being used.</p>
-          <div><a className="mta-btn" href={NEW_APP}>Open AnshiQ Attendance</a></div>
-          <div className="mta-note"><b>How to start</b>
-            <ol>
-              <li>Tap the button above on your phone</li>
-              <li>Sign in with the username and password your manager gives you</li>
-              <li>Tap <strong>Add to Home Screen</strong> to keep it like an app</li>
-            </ol>
-          </div>
-          <p className="mta-small">Your past hours are safe. Any problem, please speak to your manager.</p>
-          <button type="button" className="mta-later" onClick={() => setOpen(false)}>Close</button>
+          <p className="mta-t">From <b>Monday 14 December</b>, {msg.line} <b>{msg.app}</b>. This old app will stop being used.</p>
+          <a className="mta-btn" href={msg.href}>Open {msg.app}</a>
+          <p className="mta-small">{msg.signIn}</p>
         </section>
       </div>
     </div>
@@ -62,25 +68,22 @@ export default function MovingToAnshiq() {
 }
 
 const CSS = `
-.mta{position:fixed;inset:0;z-index:2147483000;overflow-y:auto;-webkit-overflow-scrolling:touch;color:#0c1530;background:linear-gradient(#d7e2f8,#ecf1fc);font-family:var(--font-poppins),Poppins,system-ui,sans-serif;font-size:16px;line-height:1.6;text-align:center}
-.mta-x{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;z-index:2;width:48px;height:48px;border-radius:999px;border:0;background:#fff;color:#0c1530;font-size:22px;line-height:1;box-shadow:0 2px 10px #0003;cursor:pointer}
-.mta-awn{height:84px;position:relative;filter:drop-shadow(0 5px 0 #c3d3f4)}
-.mta-awn i{position:absolute;inset:0;background:linear-gradient(#0002,#0000 14px),repeating-linear-gradient(90deg,#1d5bd8 0 48px,#fff 48px 96px);-webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 23px) no-repeat,radial-gradient(circle 24px at 50% 0,#000 97%,#0000) bottom left/48px 24px repeat-x;mask:linear-gradient(#000 0 0) top/100% calc(100% - 23px) no-repeat,radial-gradient(circle 24px at 50% 0,#000 97%,#0000) bottom left/48px 24px repeat-x}
-.mta-hang{width:min(560px,calc(100% - 32px));margin:-14px auto 24px;transform-origin:50% 0}
-.mta-cord{height:40px;margin:0 22%;border:solid #59627a;border-width:0 3px}
-.mta-sign{position:relative;background:#fff;border-radius:18px;padding:24px clamp(18px,6vw,44px) 22px;box-shadow:0 8px 0 #b5c8f1}
-.mta-sign:before{content:"";position:absolute;inset:9px;border:2px solid #c3d3f4;border-radius:11px;pointer-events:none}
-.mta-sign svg{width:88px;height:88px;display:block;margin:0 auto 8px}
-.mta-who{font-weight:600;font-size:17px;margin:0 0 6px;color:#14408f}
-.mta-who img{display:block;margin:0 auto 4px;height:37px;width:auto}
-.mta h2{font-size:clamp(24px,5vw,32px);line-height:1.15;font-weight:600;letter-spacing:-.02em;margin:0 0 10px;color:#0c1530}
-.mta-t{margin:0 0 6px;color:#4a566d}
+.mta{position:fixed;inset:0;z-index:2147483000;overflow-y:auto;font-family:var(--font-poppins),Poppins,system-ui,sans-serif;color:#0c1530;text-align:center}
+.mta-dim{position:fixed;inset:0;background:rgba(12,21,48,.45)}
+.mta-hang{position:relative;width:min(380px,calc(100% - 40px));margin:0 auto 24px;transform-origin:50% 0;animation:mta-in 1.8s cubic-bezier(.3,.7,.4,1) both,mta-sway 3.2s ease-in-out 1.8s infinite alternate}
+.mta-cords{height:calc(64px + env(safe-area-inset-top));margin:0 17%;border:solid #c9a46a;border-width:0 3px}
+.mta-sign{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;background:#fff;border:3px solid #1d5bd8;border-radius:18px;padding:22px 22px 20px;box-shadow:0 14px 30px rgba(0,0,0,.28)}
+.mta-ring{position:absolute;top:-10px;width:18px;height:18px;border-radius:50%;background:#1d5bd8;border:3px solid #fff}
+.mta-ring.l{left:calc(17% - 12px)}.mta-ring.r{right:calc(17% - 12px)}
+.mta-x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;border-radius:50%;background:#eef3fd;color:#14408f;font-size:20px;line-height:1;cursor:pointer}
+.mta-logo{height:34px;width:auto;margin-top:4px}
+.mta-who{font-size:14px;font-weight:600;color:#14408f}
+.mta h2{margin:0;font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-.02em;color:#0c1530}
+.mta-t{margin:0;font-size:14px;line-height:1.5;color:#4a566d}
 .mta-t b{color:#0c1530}
-.mta-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:50px;margin:10px 0 6px;padding:8px 26px;border-radius:12px;background:#1d5bd8;color:#fff!important;font-weight:600;font-size:18px;text-decoration:none}
-.mta-note{position:relative;margin:12px 0 0;padding:12px 18px;border-radius:12px;background:#e8eefb;font-size:15px;text-align:left}
-.mta-note>b{display:block;font-weight:600;text-align:center}
-.mta-note ol{margin:6px 0 0;padding-left:22px;list-style:decimal}
-.mta-small{margin:12px 0 0;font-size:14px;color:#4a566d}
-.mta-later{position:relative;margin:10px 0 0;min-height:44px;padding:6px 22px;border-radius:10px;border:2px solid #c3d3f4;background:#fff;color:#14408f;font-weight:600;font-size:15px;cursor:pointer}
-@media(prefers-reduced-motion:no-preference){.mta-hang{animation:mta-sw 1.6s ease-out}@keyframes mta-sw{0%{transform:rotate(1.6deg)}30%{transform:rotate(-1.1deg)}60%{transform:rotate(.6deg)}100%{transform:none}}}
+.mta-btn{align-self:stretch;display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:6px;border-radius:12px;background:#1d5bd8;color:#fff!important;font-weight:600;font-size:16px;text-decoration:none}
+.mta-small{margin:2px 0 0;font-size:12px;color:#4a566d}
+@keyframes mta-in{0%{transform:translateY(-120%) rotate(9deg)}35%{transform:translateY(0) rotate(-6deg)}55%{transform:rotate(4deg)}75%{transform:rotate(-2deg)}100%{transform:rotate(0)}}
+@keyframes mta-sway{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
+@media(prefers-reduced-motion:reduce){.mta-hang{animation:none}}
 `;
